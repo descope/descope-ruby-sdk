@@ -115,6 +115,39 @@ describe Descope::Api::V1::Session do
       )
     end
 
+    it 'is expected to accept only session tokens' do
+      claims = {}
+      allow(@instance).to receive(:validate_token) { claims.merge('sub' => 'u123') }
+
+      claims = { 'drn' => 'DS' }
+      expect(@instance.validate_session(session_token: 't')['sub']).to eq('u123')
+
+      claims = { 'token_type' => 'access_token' }
+      expect(@instance.validate_session(session_token: 't')['sub']).to eq('u123')
+
+      claims = { 'drn' => 'DSR' }
+      expect { @instance.validate_session(session_token: 't') }.to raise_error(
+        an_instance_of(Descope::AuthException).and(
+          having_attributes(error_data: { code: 401 }, message: 'Token is not a session token')
+        )
+      )
+
+      claims = { 'token_type' => 'refresh_token' }
+      expect { @instance.validate_session(session_token: 't') }
+        .to raise_error(Descope::AuthException, 'Token is not a session token')
+
+      claims = { 'token_type' => 'id_token' }
+      expect { @instance.validate_session(session_token: 't') }
+        .to raise_error(Descope::AuthException, 'Token is not a session token')
+
+      claims = { 'dkd' => 'device-key', 'dtd' => 'device', 'dfp' => 'device-hash' }
+      expect { @instance.validate_session(session_token: 't') }
+        .to raise_error(Descope::AuthException, 'Token is not a session token')
+
+      claims = {}
+      expect { @instance.validate_session(session_token: 't') }
+        .to raise_error(Descope::AuthException, 'Token is not a session token')
+    end
   end
 
   context '.validate_and_refresh_session' do
