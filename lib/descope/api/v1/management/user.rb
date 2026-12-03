@@ -377,6 +377,10 @@ module Descope
               hashed_password:,
               sso_app_ids:
             )
+            # Patch takes the typed list wrapper
+            if request_params.key?(:userTenants)
+              request_params[:userTenantsList] = { items: request_params.delete(:userTenants) }
+            end
             mgmt_patch(path, request_params)
           end
 
