@@ -43,6 +43,14 @@ describe 'ML-DSA-44 session tokens' do
     requests
   end
 
+  before(:all) do
+    OpenSSL::PKey.generate_key('ML-DSA-44')
+  rescue OpenSSL::PKey::PKeyError
+    raise if ENV['CI'] # CI runs on OpenSSL >= 3.5, so a missing ML-DSA must fail there
+
+    skip 'ML-DSA-44 requires OpenSSL 3.5 or later'
+  end
+
   around do |example|
     saved = ENV.delete('DESCOPE_PUBLIC_KEY')
     example.run
