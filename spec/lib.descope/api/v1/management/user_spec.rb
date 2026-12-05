@@ -757,6 +757,46 @@ describe Descope::Api::V1::Management::User do
         )
       end.not_to raise_error
     end
+
+    it 'sends user tenants as userTenantsList' do
+      expect(@instance).to receive(:mgmt_patch).with(
+        USER_PATCH_PATH, {
+          loginId: 'name@mail.com',
+          userTenantsList: {
+            items: [
+              { tenantId: 'tenant1', roleNames: nil },
+              { tenantId: 'tenant2', roleNames: %w[role1 role2] }
+            ]
+          },
+          test: false,
+          invite: false
+        }
+      )
+
+      expect do
+        @instance.patch_user(
+          login_id: 'name@mail.com',
+          user_tenants: [
+            { tenant_id: 'tenant1' },
+            { tenant_id: 'tenant2', role_names: %w[role1 role2] }
+          ]
+        )
+      end.not_to raise_error
+    end
+
+    it 'sends no tenant keys when user tenants are empty' do
+      expect(@instance).to receive(:mgmt_patch).with(
+        USER_PATCH_PATH, {
+          loginId: 'name@mail.com',
+          test: false,
+          invite: false
+        }
+      )
+
+      expect do
+        @instance.patch_user(login_id: 'name@mail.com', user_tenants: [])
+      end.not_to raise_error
+    end
   end
 
   context '.search_all_test_users' do
