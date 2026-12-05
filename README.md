@@ -7,6 +7,9 @@ for a backend written in Ruby. You can read more on the [Descope Website](https:
 
 The SDK supports Ruby 3.3.0 and above.
 
+Verifying ML-DSA-44 session tokens requires Ruby linked against OpenSSL 3.5 or later. With an older
+OpenSSL the SDK skips ML-DSA keys and does not ask Descope for ML-DSA tokens, so classical tokens keep working.
+
 ## Installing the SDK
 
 Install the package with:

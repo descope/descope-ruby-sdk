@@ -85,7 +85,9 @@ module Descope
           headers: @headers,
           logger: @logger,
           timeout: @timeout_seconds,
-          skip_verify: @skip_verify
+          skip_verify: @skip_verify,
+          # never with a configured public key, which may not verify ML-DSA tokens
+          send_protocol_version: -> { @public_key.nil? && @ml_dsa_key_cached }
         )
       end
 

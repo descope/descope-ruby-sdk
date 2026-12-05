@@ -27,7 +27,7 @@ module Descope
 
           # The Authorization header travels with the request rather than being merged into the
           # shared @headers, so concurrent requests cannot send each other's credentials.
-          headers = authorization_header(pswd).merge(extra_headers || {})
+          headers = authorization_header(pswd).merge(protocol_version_header, extra_headers || {})
 
           @logger.debug "request => method: #{method}, uri: #{uri}, body: #{body}, extra_headers: #{extra_headers}}"
           request_with_retry(method, uri, body, headers)
@@ -138,6 +138,12 @@ module Descope
 
         @headers ||= {}
         @headers.merge!(h.to_hash)
+      end
+
+      # Protocol version 2 lets the server issue ML-DSA session tokens, so it is sent only while
+      # @send_protocol_version says the SDK holds an ML-DSA key to verify them with.
+      def protocol_version_header
+        @send_protocol_version&.call ? { 'x-descope-protocol-version' => '2' } : {}
       end
 
       # Everything after the project ID in the bearer is either a token or a management key, so
