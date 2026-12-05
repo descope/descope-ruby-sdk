@@ -81,6 +81,7 @@ module Descope
 
           @logger.debug("Validating session token: #{session_token}")
           res = validate_token(session_token, audience)
+          ensure_session_token(res)
           @logger.debug("Session token validation response: #{res}")
           # Duplicate for saving backward compatibility but keep the same structure as the refresh operation response
           res[SESSION_TOKEN_NAME] = deep_copy(res)
@@ -120,6 +121,15 @@ module Descope
           #             ]
           validate_refresh_token_not_nil(refresh_token)
           get(HISTORY_PATH, {}, {}, refresh_token)
+        end
+
+        private
+
+        def ensure_session_token(claims)
+          # Fail closed unless the claims belong to a session token (refresh and device tokens are rejected)
+          return if claims['drn'] == 'DS' || claims['token_type'] == 'access_token'
+
+          raise Descope::AuthException.new('Token is not a session token', code: 401)
         end
       end
     end
