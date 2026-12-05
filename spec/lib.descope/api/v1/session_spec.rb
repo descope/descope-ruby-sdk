@@ -15,13 +15,25 @@ describe Descope::Api::V1::Session do
       expect(@instance).to respond_to(:token_validation_key)
     end
 
-    it 'is expected to get v2 public key' do
-      project_id = 'project123'
+    it 'is expected to get v3 public keys' do
+      keys = { 'keys' => [] }
       expect(@instance).to receive(:get).with(
-        "#{Descope::Mixins::Common::EndpointsV2::PUBLIC_KEY_PATH}/#{project_id}"
-      )
+        "#{Descope::Mixins::Common::EndpointsV2::PUBLIC_KEY_V3_PATH}/project123"
+      ).and_return(keys)
 
-      expect { @instance.token_validation_key('project123') }.not_to raise_error
+      expect(@instance.token_validation_key('project123')).to eq(keys)
+    end
+
+    it 'is expected to fall back to v2 public keys when v3 is not found' do
+      keys = { 'keys' => [] }
+      expect(@instance).to receive(:get).with(
+        "#{Descope::Mixins::Common::EndpointsV2::PUBLIC_KEY_V3_PATH}/project123"
+      ).and_raise(Descope::NotFound.new('not found', code: 404))
+      expect(@instance).to receive(:get).with(
+        "#{Descope::Mixins::Common::EndpointsV2::PUBLIC_KEY_PATH}/project123"
+      ).and_return(keys)
+
+      expect(@instance.token_validation_key('project123')).to eq(keys)
     end
   end
 

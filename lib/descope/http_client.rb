@@ -9,7 +9,8 @@ module Descope
   class HttpClient
     include Descope::Mixins::HTTP
 
-    def initialize(base_uri:, project_id:, headers:, logger:, key: nil, timeout: nil, retry_count: nil, skip_verify: false)
+    def initialize(base_uri:, project_id:, headers:, logger:, key: nil, timeout: nil, retry_count: nil, skip_verify: false,
+                   send_protocol_version: nil)
       @base_uri = base_uri
       @project_id = project_id
       @key = key
@@ -18,6 +19,7 @@ module Descope
       @timeout = timeout
       @retry_count = retry_count
       @skip_verify = skip_verify
+      @send_protocol_version = send_protocol_version
     end
 
     # Bearer <project_id>[:<pswd>][:<key>] where pswd is a refresh token or access key presented by

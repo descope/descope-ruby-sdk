@@ -27,10 +27,36 @@ module Descope
 
 
         ALGORITHM_KEY = 'alg'
+        ML_DSA_44 = 'ML-DSA-44'
+        ML_DSA_44_PUBLIC_KEY_BYTES = 1312
+        # DER SubjectPublicKeyInfo header of an ML-DSA-44 public key (OID 2.16.840.1.101.3.4.3.17)
+        ML_DSA_44_SPKI_PREFIX = ['30820532300b06096086480165030403110382052100'].pack('H*').freeze
         PUBLIC_KEYS_TTL = 600 # seconds since the last successful fetch
         PUBLIC_KEYS_REFETCH_COOLDOWN = 30 # seconds between fetches triggered by an unknown kid
         PUBLIC_KEYS_MAX_STALE = 3600 # seconds since the last successful fetch after which cached keys are not used
-        private_constant :PUBLIC_KEYS_TTL, :PUBLIC_KEYS_REFETCH_COOLDOWN, :PUBLIC_KEYS_MAX_STALE
+        private_constant :PUBLIC_KEYS_TTL, :PUBLIC_KEYS_REFETCH_COOLDOWN, :PUBLIC_KEYS_MAX_STALE,
+                         :ML_DSA_44_PUBLIC_KEY_BYTES, :ML_DSA_44_SPKI_PREFIX
+
+        # Verifies ML-DSA-44 JWS signatures (FIPS 204, RFC 9964) with OpenSSL, which implements ML-DSA from
+        # version 3.5. Without it ML-DSA keys fail to load and are skipped, so only classical tokens verify.
+        class MlDsa44Algorithm
+          include JWT::JWA::SigningAlgorithm if defined?(JWT::JWA::SigningAlgorithm) # ruby-jwt >= 2.10
+
+          def alg
+            ML_DSA_44
+          end
+
+          def valid_alg?(alg_to_check)
+            alg_to_check == ML_DSA_44
+          end
+
+          def verify(data:, signature:, verification_key:)
+            verification_key.verify(nil, signature, data)
+          rescue OpenSSL::PKey::PKeyError
+            false
+          end
+        end
+        private_constant :MlDsa44Algorithm
 
         def generate_jwt_response(response_body: nil, refresh_cookie: nil, audience: nil)
           if response_body.nil? || response_body.empty?
@@ -212,13 +238,19 @@ module Descope
             )
           end
 
+          # ML-DSA keys are stored as OpenSSL keys, classical ones as JWT::JWK
+          key, algorithm = if alg_from_key == ML_DSA_44
+                             [found_key[0], MlDsa44Algorithm.new]
+                           else
+                             [found_key[0].public_key, alg_header]
+                           end
           begin
             @logger.debug 'decoding token'
             claims = JWT.decode(
               token,
-              found_key[0].public_key,
+              key,
               true,
-              { algorithm: alg_header, exp_leeway: @jwt_validation_leeway }
+              { algorithm: algorithm, exp_leeway: @jwt_validation_leeway }
             )[0] # the payload is the first index in the decoded array
           rescue JWT::ExpiredSignature => e
             raise AuthException.new(
@@ -361,11 +393,13 @@ module Descope
           response['keys'].each do |key|
             loaded_kid, pub_key, alg = validate_and_load_public_key(key)
             public_keys[loaded_kid] = [pub_key, alg]
-          rescue AuthException
-            nil
+          rescue AuthException => e
+            @logger.debug "Skipping public key that failed to load: #{e.message}"
           end
           raise AuthException.new("Unable to fetch public keys. #{response}", code: 500) if public_keys.empty?
 
+          # Read by the HTTP clients to ask for ML-DSA tokens only once this SDK can verify them
+          @ml_dsa_key_cached = public_keys.each_value.any? { |(_, alg)| alg == ML_DSA_44 }
           @public_keys = public_keys.merge(static_public_keys)
         end
 
@@ -461,6 +495,12 @@ module Descope
             )
           end
 
+          # A symmetric key would let a token be signed with whatever the key holds
+          if public_key['kty'] == 'oct'
+            raise AuthException.new('Unable to load public key. Unsupported key type: oct', code: 500)
+          end
+          return [kid, load_ml_dsa_public_key(public_key), alg] if public_key['kty'] == 'AKP'
+
           begin
             # Load and validate public key
             [kid, JWT::JWK.new(public_key), alg]
@@ -470,6 +510,27 @@ module Descope
               code: 500
             )
           end
+        end
+
+        # An RFC 9964 AKP public key holds the raw ML-DSA public key, base64url encoded, in pub. It is read as
+        # a DER SubjectPublicKeyInfo because OpenSSL::PKey.new_raw_public_key does not find ML-DSA in the
+        # openssl gem bundled with Ruby 3.3.0 and 3.4.0, while PKey.read does.
+        def load_ml_dsa_public_key(public_key)
+          if public_key[ALGORITHM_KEY] != ML_DSA_44 || public_key.key?('priv')
+            raise AuthException.new(
+              "Unable to load public key. Unsupported AKP key alg: #{public_key[ALGORITHM_KEY]}",
+              code: 500
+            )
+          end
+
+          pub = JWT::Base64.url_decode(public_key['pub'].to_s)
+          if pub.bytesize != ML_DSA_44_PUBLIC_KEY_BYTES
+            raise AuthException.new('Unable to load public key. Invalid ML-DSA-44 public key length', code: 500)
+          end
+
+          OpenSSL::PKey.read(ML_DSA_44_SPKI_PREFIX + pub)
+        rescue OpenSSL::PKey::PKeyError => e
+          raise AuthException.new("Unable to load public key #{e.message}", code: 500)
         end
 
         def validate_refresh_token_provided(login_options, refresh_token)

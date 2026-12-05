@@ -9,7 +9,17 @@ module Descope
         include Descope::Mixins::Common::EndpointsV1
         include Descope::Mixins::Common::EndpointsV2
 
+        # Fetches the v3 key set, which adds ML-DSA keys to the classical ones. Falls back to v2 when the
+        # v3 route is missing: a 404, or a successful response that is not a key set (such as an HTML page
+        # from an edge without the route). Other failures are raised, so the caller keeps its cached keys.
         def token_validation_key(project_id)
+          begin
+            keys = get("#{PUBLIC_KEY_V3_PATH}/#{project_id}")
+            return keys if keys.is_a?(Hash) && keys['keys'].is_a?(Array)
+          rescue Descope::NotFound
+            nil
+          end
+          @logger.debug 'v3 public keys route unavailable, falling back to v2'
           get("#{PUBLIC_KEY_PATH}/#{project_id}")
         end
 

@@ -118,6 +118,8 @@ module Descope
 
       module EndpointsV2
         PUBLIC_KEY_PATH = '/v2/keys'
+        # Also serves ML-DSA keys. Not every deployment has it yet, so its absence falls back to PUBLIC_KEY_PATH.
+        PUBLIC_KEY_V3_PATH = '/v3/keys'
       end
     end
   end
