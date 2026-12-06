@@ -303,7 +303,7 @@ describe Descope::Api::V1::Management::User do
     user_args = build(:user)
     password = SpecUtils.generate_password
     user = @client.create_user(**user_args, password:)['user']
-    session_token = @client.password_sign_in(login_id: user['loginIds'][0], password:)['refreshSessionToken']['jwt']
+    session_token = @client.password_sign_in(login_id: user['loginIds'][0], password:)['sessionToken']['jwt']
     @client.logout_user(user['loginIds'][0])
     @client.validate_and_refresh_session(session_token:)
   end
