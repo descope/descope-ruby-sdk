@@ -1,5 +1,19 @@
 # Change Log
 
+## [1.4.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.3.0...descope/v1.4.0) (2026-12-06)
+
+
+### Features
+
+* **sso:** fix SAML configure endpoints and support accepted audiences ([#264](https://github.com/descope/descope-ruby-sdk/issues/264)) ([3c7857d](https://github.com/descope/descope-ruby-sdk/commit/3c7857d32162212a0a4f75bfe7f6e0d5405187ea))
+* verify ML-DSA-44 session tokens ([#269](https://github.com/descope/descope-ruby-sdk/issues/269)) ([9a2bd30](https://github.com/descope/descope-ruby-sdk/commit/9a2bd308407af50faf22b2d1d4207a9ab680f858))
+
+
+### Bug Fixes
+
+* **auth:** accept only session tokens in validate_session ([#267](https://github.com/descope/descope-ruby-sdk/issues/267)) ([1d91b3e](https://github.com/descope/descope-ruby-sdk/commit/1d91b3e067928a22b4430ed2bb2fa55b367ed526))
+* **security:** honor skip_verify with a TLS warning and tighten cookie parsing ([#198](https://github.com/descope/descope-ruby-sdk/issues/198)) ([7ea63c6](https://github.com/descope/descope-ruby-sdk/commit/7ea63c613adac81ec6f5137d8b37520f75fc22bc))
+
 ## [1.3.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.2.0...descope/v1.3.0) (2026-11-09)
 
 
