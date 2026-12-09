@@ -29,6 +29,13 @@ describe Descope::Client do
   let(:management_key) { 'Abcdefg' }
 
   describe 'V1 client with token' do
+    # The management key triggers the license handshake at construction.
+    before do
+      allow(RestClient::Request).to receive(:execute).with(hash_including(url: /#{LICENSE_PATH}\z/))
+                                                     .and_return(double('response', code: 200, body: '{}',
+                                                                                    cookies: {}, headers: {}))
+    end
+
     let(:subject) do
       Descope::Client.new(
         project_id:,
