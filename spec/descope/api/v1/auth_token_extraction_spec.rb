@@ -3,6 +3,8 @@
 require 'spec_helper'
 
 RSpec.describe Descope::Api::V1::Auth do
+  include_context 'stubbed license handshake'
+
   let(:client) { Descope::Client.new(project_id: 'test_project_id', management_key: 'test_key') }
   let(:valid_session_token) { 'valid.session.token' }
   let(:valid_refresh_token) { 'valid.refresh.token' }
