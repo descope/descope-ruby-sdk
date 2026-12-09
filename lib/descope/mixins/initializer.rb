@@ -7,6 +7,8 @@ module Descope
   module Mixins
     # Helper class for initializing the Descope API
     module Initializer
+      LICENSE_TIMEOUT_SECONDS = 5
+
       attr_accessor :public_keys, :mlock
       attr_reader :base_uri, :headers
 
@@ -75,20 +77,33 @@ module Descope
         initialize_v1(options)
         @auth_http = http_client(@auth_management_key)
         @mgmt_http = http_client(@management_key)
+        load_fga_license_type
       end
 
-      def http_client(key)
+      def http_client(key, timeout: @timeout_seconds)
         HttpClient.new(
           base_uri: @base_uri,
           project_id: @project_id,
           key: key,
           headers: @headers,
           logger: @logger,
-          timeout: @timeout_seconds,
+          timeout: timeout,
           skip_verify: @skip_verify,
           # never with a configured public key, which may not verify ML-DSA tokens
-          send_protocol_version: -> { @public_key.nil? && @ml_dsa_key_cached }
+          send_protocol_version: -> { @public_key.nil? && @ml_dsa_key_cached },
+          fga_license_type: -> { @fga_license_type }
         )
+      end
+
+      # Best effort: the client works without a license.
+      def load_fga_license_type
+        return if @management_key.to_s.empty?
+
+        license = http_client(@management_key, timeout: LICENSE_TIMEOUT_SECONDS)
+                  .get(Descope::Api::V1::Management::Common::LICENSE_PATH)
+        @fga_license_type = license['fgaLicenseType'] if license.is_a?(Hash)
+      rescue StandardError => e
+        @logger.info("Failed to fetch license, continuing without it: #{e.message}")
       end
 
       def initialize_v1(_options)

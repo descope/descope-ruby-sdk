@@ -171,6 +171,9 @@ module Descope
           MGMT_KEY_DELETE_PATH = '/v1/mgmt/managementkey/delete'
           MGMT_KEY_SEARCH_PATH = '/v1/mgmt/managementkey/search'
 
+          # License
+          LICENSE_PATH = '/v1/mgmt/license'
+
           # Analytics
           ANALYTICS_SEARCH_PATH = '/v1/mgmt/analytics/search'
 

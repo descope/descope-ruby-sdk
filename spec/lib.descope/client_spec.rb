@@ -29,6 +29,8 @@ describe Descope::Client do
   let(:management_key) { 'Abcdefg' }
 
   describe 'V1 client with token' do
+    include_context 'stubbed license handshake'
+
     let(:subject) do
       Descope::Client.new(
         project_id:,
