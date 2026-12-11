@@ -69,6 +69,7 @@ module Descope
 
           # sso settings
           SSO_SETTINGS_PATH = '/v2/mgmt/sso/settings'
+          SSO_DELETE_SETTINGS_PATH = '/v1/mgmt/sso/settings' # delete exists only on v1
           SSO_METADATA_PATH = '/v1/mgmt/sso/metadata'
           SSO_MAPPING_PATH = '/v1/mgmt/sso/mapping'
           SSO_LOAD_SETTINGS_PATH = '/v2/mgmt/sso/settings' # v2 only

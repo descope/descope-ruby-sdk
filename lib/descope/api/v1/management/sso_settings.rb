@@ -17,7 +17,7 @@ module Descope
 
           def delete_sso_settings(tenant_id)
             # Delete SSO settings for the provided tenant id.
-            mgmt_delete(SSO_SETTINGS_PATH, { tenantId: tenant_id })
+            mgmt_delete(SSO_DELETE_SETTINGS_PATH, { tenantId: tenant_id })
           end
 
           def configure_sso_oidc(tenant_id: nil, settings: nil, redirect_url: nil, domain: nil)
