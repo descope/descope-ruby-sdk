@@ -1,5 +1,12 @@
 # Change Log
 
+## [1.5.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.4.0...descope/v1.5.0) (2026-12-11)
+
+
+### Bug Fixes
+
+* **sso:** send delete_sso_settings to the v1 path ([#279](https://github.com/descope/descope-ruby-sdk/issues/279)) ([1e07d81](https://github.com/descope/descope-ruby-sdk/commit/1e07d81d6911396dd17b83daa44b18e212f25c88))
+
 ## [1.4.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.3.0...descope/v1.4.0) (2026-12-06)
 
 
