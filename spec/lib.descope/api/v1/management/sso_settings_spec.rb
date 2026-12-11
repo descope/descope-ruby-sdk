@@ -29,7 +29,7 @@ describe Descope::Api::V1::Management::SSOSettings do
 
     it 'is expected to delete SSO settings' do
       expect(@instance).to receive(:mgmt_delete).with(
-        SSO_SETTINGS_PATH, { tenantId: '123' }
+        '/v1/mgmt/sso/settings', { tenantId: '123' }
       )
       expect { @instance.delete_sso_settings('123') }.not_to raise_error
     end
