@@ -20,6 +20,7 @@ module Descope
       BASE_DELAY = 100
 
       HTTP_METHODS = %i[get post put patch delete].freeze
+      FGA_LICENSE_PATHS = %w[/mgmt/fga/ /mgmt/authz/].freeze
 
       HTTP_METHODS.each do |method|
         define_method(method) do |uri, body = {}, extra_headers = {}, pswd = nil|
@@ -27,7 +28,8 @@ module Descope
 
           # The Authorization header travels with the request rather than being merged into the
           # shared @headers, so concurrent requests cannot send each other's credentials.
-          headers = authorization_header(pswd).merge(protocol_version_header, extra_headers || {})
+          headers = authorization_header(pswd).merge(protocol_version_header, fga_license_header(uri),
+                                                     extra_headers || {})
 
           @logger.debug "request => method: #{method}, uri: #{uri}, body: #{body}, extra_headers: #{extra_headers}}"
           request_with_retry(method, uri, body, headers)
@@ -144,6 +146,13 @@ module Descope
       # @send_protocol_version says the SDK holds an ML-DSA key to verify them with.
       def protocol_version_header
         @send_protocol_version&.call ? { 'x-descope-protocol-version' => '2' } : {}
+      end
+
+      def fga_license_header(uri)
+        license = @fga_license_type&.call
+        return {} if license.to_s.empty? || FGA_LICENSE_PATHS.none? { |path| uri.to_s.include?(path) }
+
+        { 'x-descope-fga-license' => license }
       end
 
       # Everything after the project ID in the bearer is either a token or a management key, so

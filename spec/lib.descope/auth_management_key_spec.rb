@@ -34,6 +34,8 @@ describe 'auth management key' do
     client.otp_sign_up(method: Descope::Mixins::Common::DeliveryMethod::EMAIL, login_id: 'someone@example.com')
   end
 
+  include_context 'stubbed license handshake'
+
   around do |example|
     keys = %w[DESCOPE_MANAGEMENT_KEY DESCOPE_AUTH_MANAGEMENT_KEY]
     saved = keys.to_h { |var| [var, ENV[var]] }
