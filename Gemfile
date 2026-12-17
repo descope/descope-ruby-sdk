@@ -9,7 +9,7 @@ group :development do
 end
 
 group :test do
-  gem 'factory_bot', '6.6.0', require: false
+  gem 'factory_bot', '6.7.0', require: false
   gem 'faker', require: false
   gem 'parallel_tests', require: false
   gem 'rack-test', '2.3.0', require: false
