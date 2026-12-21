@@ -35,9 +35,9 @@ GEM
     diff-lcs (1.6.2)
     docile (1.4.0)
     domain_name (0.6.20240107)
-    drb (2.2.3)
-    factory_bot (6.6.0)
-      activesupport (>= 6.1.0)
+    drb (2.3.0)
+    factory_bot (6.7.0)
+      activesupport (>= 7.0.0)
     faker (3.3.1)
       i18n (>= 1.8.11, < 2)
     http-accept (1.7.0)
@@ -147,7 +147,7 @@ PLATFORMS
 
 DEPENDENCIES
   descope!
-  factory_bot (= 6.6.0)
+  factory_bot (= 6.7.0)
   faker
   parallel_tests
   rack-test (= 2.3.0)
