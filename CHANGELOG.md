@@ -1,5 +1,17 @@
 # Change Log
 
+## [1.5.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.4.0...descope/v1.5.0) (2026-12-21)
+
+
+### Features
+
+* **license:** send x-descope-fga-license header on FGA and authz requests ([#276](https://github.com/descope/descope-ruby-sdk/issues/276)) ([59fb262](https://github.com/descope/descope-ruby-sdk/commit/59fb262e1b88ba931dab41d97f4ab59559ba14d9))
+
+
+### Bug Fixes
+
+* **sso:** send delete_sso_settings to the v1 path ([#279](https://github.com/descope/descope-ruby-sdk/issues/279)) ([1e07d81](https://github.com/descope/descope-ruby-sdk/commit/1e07d81d6911396dd17b83daa44b18e212f25c88))
+
 ## [1.4.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.3.0...descope/v1.4.0) (2026-12-06)
 
 
