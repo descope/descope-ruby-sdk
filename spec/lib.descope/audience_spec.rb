@@ -128,6 +128,58 @@ describe 'token audience and subject' do
     end
   end
 
+  context '.exchange_access_key' do
+    let(:key_claims) { { 'sub' => 'K123' } }
+
+    def serve_exchange(claims = {})
+      serve('/v1/auth/accesskey/exchange' => { keyId: 'K123', sessionJwt: token(key_claims.merge(claims)) })
+    end
+
+    it 'returns the session token and keyId without a refresh token' do
+      serve_exchange
+
+      response = client.exchange_access_key(access_key: 'abc')
+      expect(response).to include('keyId' => 'K123', 'projectId' => project_id)
+      expect(response['sessionToken']).to include(key_claims)
+      expect(response).not_to include('refreshSessionToken', 'userId', 'cookieData')
+    end
+
+    it 'sends the access key, login options and audience' do
+      serve_exchange('aud' => 'api')
+
+      client.exchange_access_key(access_key: 'abc', login_options: { customClaims: { k1: 'v1' } }, audience: 'api')
+      expect(client.auth_http).to have_received(:call).with(
+        :post,
+        end_with('/v1/auth/accesskey/exchange'),
+        anything,
+        hash_including('Authorization' => "Bearer #{project_id}:abc"),
+        { loginOptions: { customClaims: { k1: 'v1' } }, audience: 'api' }.to_json
+      )
+    end
+
+    it 'accepts a session token with a matching aud' do
+      serve_exchange('aud' => 'api')
+
+      response = client.exchange_access_key(access_key: 'abc', audience: 'api')
+      expect(response['keyId']).to eq('K123')
+      expect(response['sessionToken']['aud']).to eq('api')
+    end
+
+    it 'rejects a session token with a wrong or missing aud' do
+      serve_exchange('aud' => 'web')
+      expect { client.exchange_access_key(access_key: 'abc', audience: 'api') }.to raise_audience_error
+
+      serve_exchange
+      expect { client.exchange_access_key(access_key: 'abc', audience: 'api') }.to raise_audience_error
+    end
+
+    it 'rejects a response without any token' do
+      serve('/v1/auth/accesskey/exchange' => { keyId: 'K123' })
+      expect { client.exchange_access_key(access_key: 'abc') }
+        .to raise_error(Descope::AuthException, /Could not find sessionJwt/)
+    end
+  end
+
   context 'userId and keyId' do
     it 'takes userId from sub, not iss' do
       serve('/v1/auth/refresh' => { sessionJwt: token })

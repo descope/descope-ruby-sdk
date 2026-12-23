@@ -321,9 +321,14 @@ module Descope
             end
           end
 
-          if jwt_response[REFRESH_SESSION_TOKEN_NAME].nil?
+          # An access key exchange returns only a session token, so a refresh token is required for users only
+          if user_jwt && jwt_response[REFRESH_SESSION_TOKEN_NAME].nil?
             @logger.debug "Error: Could not find refreshJwt in response body: #{response_body} / cookies: #{cookies} / passed in refresh_token ->#{refresh_token}<-"
             raise Descope::AuthException.new('Could not find refreshJwt in response body / cookies / passed in refresh_token', code: 500)
+          end
+
+          if jwt_response.empty?
+            raise AuthException.new('Could not find sessionJwt in response body / cookies', code: 500)
           end
 
           jwt_response = adjust_properties(jwt_response, user_jwt)

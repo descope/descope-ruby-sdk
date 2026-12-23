@@ -620,41 +620,6 @@ describe Descope::Api::V1::Auth do
     it 'is expected to fail when access key is not a string' do
       expect { @instance.exchange_access_key(access_key: 123) }.to raise_error(Descope::AuthException)
     end
-
-    it 'is expected to successfully exchange access key without login_options' do
-      jwt_response = {
-        'sessionJwt' => 'fake_session_jwt',
-        'refreshJwt' => 'fake_refresh_jwt'
-      }
-      access_key = 'abc'
-
-      expect(@instance).to receive(:post).with(
-        EXCHANGE_AUTH_ACCESS_KEY_PATH, { loginOptions: {}, audience: 'IT' }, {}, access_key
-      ).and_return(jwt_response)
-
-      allow(@instance).to receive(:generate_auth_info).and_return(jwt_response)
-
-      expect { @instance.exchange_access_key(access_key:, audience: 'IT') }.not_to raise_error
-    end
-
-    it 'is expected to successfully exchange access key with login_options' do
-      jwt_response = {
-        'sessionJwt' => 'fake_session_jwt',
-        'refreshJwt' => 'fake_refresh_jwt'
-      }
-      access_key = 'abc'
-
-      expect(@instance).to receive(:post).with(
-        EXCHANGE_AUTH_ACCESS_KEY_PATH,
-        { loginOptions: { customClaims: { k1: 'v1' } }, audience: 'IT' },
-        {},
-        access_key
-      ).and_return(jwt_response)
-
-      allow(@instance).to receive(:generate_auth_info).and_return(jwt_response)
-
-      expect { @instance.exchange_access_key(access_key:, login_options: { customClaims: { k1: 'v1' } }, audience: 'IT') }.not_to raise_error
-    end
   end
 
   describe '#generate_auth_info cookie handling enhancements' do
