@@ -698,7 +698,7 @@ describe Descope::Api::V1::Auth do
 
       it 'validates session token from cookies' do
         expect(@instance).to receive(:validate_token).with(session_jwt, audience).and_return(mock_token_validation)
-        expect(@instance).to receive(:validate_token).with(refresh_jwt, audience).and_return(mock_token_validation)
+        expect(@instance).to receive(:validate_token).with(refresh_jwt).and_return(mock_token_validation)
         
         @instance.send(:generate_auth_info, response_body, nil, true, audience)
       end
@@ -725,7 +725,7 @@ describe Descope::Api::V1::Auth do
 
       it 'uses session token from response body and refresh token from cookies' do
         expect(@instance).to receive(:validate_token).with(session_jwt, audience).and_return(mock_token_validation)
-        expect(@instance).to receive(:validate_token).with(refresh_jwt, audience).and_return(mock_token_validation)
+        expect(@instance).to receive(:validate_token).with(refresh_jwt).and_return(mock_token_validation)
         
         result = @instance.send(:generate_auth_info, response_body, nil, true, audience)
         
@@ -746,7 +746,7 @@ describe Descope::Api::V1::Auth do
 
       it 'uses passed refresh token when not in response body or cookies' do
         expect(@instance).to receive(:validate_token).with(session_jwt, audience).and_return(mock_token_validation)
-        expect(@instance).to receive(:validate_token).with(refresh_jwt, audience).and_return(mock_token_validation)
+        expect(@instance).to receive(:validate_token).with(refresh_jwt).and_return(mock_token_validation)
         
         result = @instance.send(:generate_auth_info, response_body, refresh_jwt, true, audience)
         
@@ -782,7 +782,7 @@ describe Descope::Api::V1::Auth do
 
       it 'continues to work with traditional response body tokens' do
         expect(@instance).to receive(:validate_token).with(session_jwt, audience).and_return(mock_token_validation)
-        expect(@instance).to receive(:validate_token).with(refresh_jwt, audience).and_return(mock_token_validation)
+        expect(@instance).to receive(:validate_token).with(refresh_jwt).and_return(mock_token_validation)
         
         result = @instance.send(:generate_auth_info, traditional_response_body, nil, true, audience)
         
@@ -798,7 +798,7 @@ describe Descope::Api::V1::Auth do
           }
         }
 
-        expect(@instance).to receive(:validate_token).with(refresh_jwt, audience).and_return(mock_token_validation)
+        expect(@instance).to receive(:validate_token).with(refresh_jwt).and_return(mock_token_validation)
         
         result = @instance.send(:generate_auth_info, response_with_restclient_cookies, nil, false, audience)
         

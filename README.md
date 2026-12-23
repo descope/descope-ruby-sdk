@@ -468,7 +468,9 @@ jwt_response = descope_client.validate_and_refresh_session('session_token', 'ref
 
 Choose the right session validation and refresh combination that suits your needs.
 
-Note: all those validation apis can receive an optional 'audience' parameter that should be provided when using jwt that has the 'aud' claim.
+Note: all those validation apis can receive an optional 'audience' parameter (a string or an array of strings) that should be provided when using jwt that has the 'aud' claim.
+When it is provided, a session token whose 'aud' claim is missing or does not contain the audience is rejected with a `Descope::AuthException`.
+Session tokens carry an 'aud' claim only if the project's JWT Template sets one. The audience is not checked on refresh tokens.
 
 Refreshed sessions return the same response as is returned when users first sign up / log in,
 containing the session and refresh tokens, as well as all the JWT claims.

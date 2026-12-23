@@ -82,7 +82,7 @@ describe 'Cookie Domain Fix Integration' do
       end
 
       it 'validates the extracted refresh token' do
-        expect(@instance).to receive(:validate_token).with(refresh_jwt, audience).and_return({
+        expect(@instance).to receive(:validate_token).with(refresh_jwt).and_return({
           'iss' => 'https://api.descope.com/P2abcde12345',
           'sub' => 'U2abcde12345'
         })

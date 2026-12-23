@@ -54,7 +54,7 @@ describe Descope::Api::V1::Session do
       audience = nil
 
       allow(@instance).to receive(:validate_refresh_token_not_nil).with(refresh_token).and_return(true)
-      allow(@instance).to receive(:validate_token).with(refresh_token, audience).and_return(true)
+      allow(@instance).to receive(:validate_token).with(refresh_token).and_return(true)
       allow(@instance).to receive(:post).with(REFRESH_TOKEN_PATH, {}, {}, refresh_token).and_return(jwt_response)
       refresh_cookie = jwt_response['cookies'][REFRESH_SESSION_COOKIE_NAME] || jwt_response['refreshJwt']
 
