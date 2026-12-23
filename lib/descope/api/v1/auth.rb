@@ -200,7 +200,9 @@ module Descope
           end
         end
 
-        def validate_token(token, _audience = nil)
+        # When an audience (a string or an array of strings) is given, the token's aud claim must contain it,
+        # or at least one of its values. A token without aud is then rejected.
+        def validate_token(token, audience = nil)
           @logger.debug "validating token: #{token}"
           raise AuthException.new('Token validation received empty token', code: 500) if token.nil? || token.to_s.empty?
 
@@ -244,18 +246,17 @@ module Descope
                            else
                              [found_key[0].public_key, alg_header]
                            end
+          options = { algorithm: algorithm, exp_leeway: @jwt_validation_leeway }
+          options.merge!(aud: Array(audience), verify_aud: true) unless audience.nil?
           begin
             @logger.debug 'decoding token'
-            claims = JWT.decode(
-              token,
-              key,
-              true,
-              { algorithm: algorithm, exp_leeway: @jwt_validation_leeway }
-            )[0] # the payload is the first index in the decoded array
+            claims = JWT.decode(token, key, true, options)[0] # the payload is the first index in the decoded array
           rescue JWT::ExpiredSignature => e
             raise AuthException.new(
               "Received Invalid token times error due to time glitch (between machines) during jwt validation, try to set the jwt_validation_leeway parameter (in DescopeClient) to higher value than 5sec which is the default: #{e.message}", code: 500
             )
+          rescue JWT::InvalidAudError => e
+            raise AuthException.new("Token audience validation failed. #{e.message}", code: 401)
           end
           claims['jwt'] = token
           @logger.debug "claims: #{claims}"
@@ -287,20 +288,26 @@ module Descope
             end
           end
 
+          if !audience.nil? && jwt_response[SESSION_TOKEN_NAME].nil?
+            raise AuthException.new('Unable to validate audience, no session token in response', code: 500)
+          end
+
           # validate refresh token if refresh_token was passed or if refreshJwt is not empty
+          # The audience applies to the session token only: a refresh token issued before the project's JWT
+          # Template set aud does not carry it, and is still valid for refreshing the session
           rt_jwt = response_body.fetch('refreshJwt', '')
 
           if !rt_jwt.empty?
             @logger.debug 'found refreshJwt in response body, adding to jwt_response'
             @logger.debug 'validating refreshJwt token...'
-            jwt_response[REFRESH_SESSION_TOKEN_NAME] = validate_token(rt_jwt, audience)
+            jwt_response[REFRESH_SESSION_TOKEN_NAME] = validate_token(rt_jwt)
           else
             # Check cookies for refresh token
             refresh_cookie_found = false
             cookies.each do |cookie_name, cookie_value|
               if cookie_name == REFRESH_SESSION_COOKIE_NAME && !cookie_value.to_s.empty?
                 @logger.debug "found refresh token in cookies with name #{cookie_name}, adding to jwt_response"
-                jwt_response[REFRESH_SESSION_TOKEN_NAME] = validate_token(cookie_value, audience)
+                jwt_response[REFRESH_SESSION_TOKEN_NAME] = validate_token(cookie_value)
                 refresh_cookie_found = true
                 break
               end
@@ -310,7 +317,7 @@ module Descope
             if !refresh_cookie_found && refresh_token && !refresh_token.to_s.empty?
               @logger.debug 'refresh token not found in cookies, but refresh_token was passed, adding to jwt_response'
               @logger.debug 'validating passed-in refresh token...'
-              jwt_response[REFRESH_SESSION_TOKEN_NAME] = validate_token(refresh_token, audience)
+              jwt_response[REFRESH_SESSION_TOKEN_NAME] = validate_token(refresh_token)
             end
           end
 
@@ -357,9 +364,12 @@ module Descope
 
           jwt_response['projectId'] = issuer.split('/').last # support both url issuer and project ID issuer
 
+          # dsub holds the original subject when a JWT Template overrides sub
+          session_claims = jwt_response.fetch(SESSION_TOKEN_NAME, {})
+          refresh_claims = jwt_response.fetch(REFRESH_SESSION_TOKEN_NAME, {})
           sub =
-            jwt_response.fetch(SESSION_TOKEN_NAME, {}).fetch('iss', nil) ||
-            jwt_response.fetch(REFRESH_SESSION_TOKEN_NAME, {}).fetch('iss', nil) ||
+            session_claims['dsub'] || session_claims['sub'] ||
+            refresh_claims['dsub'] || refresh_claims['sub'] ||
             jwt_response.fetch('sub', '')
 
           if user_jwt

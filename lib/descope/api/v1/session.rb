@@ -32,7 +32,8 @@ module Descope
           #  of the response dict.
           #  Make sure you set Enable refresh token rotation in the Project Settings before using this.
           validate_refresh_token_not_nil(refresh_token)
-          validate_token(refresh_token, audience)
+          # The audience is checked on the new session token, since a refresh token may not carry aud
+          validate_token(refresh_token)
           res = post(REFRESH_TOKEN_PATH, {}, {}, refresh_token)
           cookies = res.fetch(COOKIE_DATA_NAME, nil) || res.fetch('cookies', {})
           
