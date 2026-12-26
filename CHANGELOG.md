@@ -1,5 +1,16 @@
 # Change Log
 
+## [2.0.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.5.0...descope/v2.0.0) (2026-12-26)
+
+
+### ⚠ BREAKING CHANGES
+
+* **auth:** Passing `audience` now rejects session tokens whose `aud` claim is missing or does not match. `userId` and `keyId` now return the user or key ID instead of the project ID or issuer URL.
+
+### Bug Fixes
+
+* **auth:** enforce audience and read userId from sub ([7779624](https://github.com/descope/descope-ruby-sdk/commit/7779624e51987d6fe5cf440baf2a57d535b2f9ae))
+
 ## [1.5.0](https://github.com/descope/descope-ruby-sdk/compare/descope/v1.4.0...descope/v1.5.0) (2026-12-21)
 
 
