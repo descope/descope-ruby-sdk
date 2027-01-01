@@ -99,7 +99,7 @@ These sections show how to use the SDK to perform various authentication/authori
 2. [Magic Link](#magic-link)
 3. [Enchanted Link](#enchanted-link)
 4. [OAuth](#oauth)
-5. [SSO (SAML / OIDC)](#sso-saml-oidc)
+5. [SSO (SAML / OIDC)](#sso-saml--oidc)
 6. [TOTP Authentication](#totp-authentication)
 7. [Passwords](#passwords)
 8. [Session Validation](#session-validation)
@@ -115,7 +115,7 @@ These sections show how to use the SDK to perform permission and user management
 1. [Manage Tenants](#manage-tenants)
 2. [Manage Users](#manage-users)
 3. [Manage Access Keys](#manage-access-keys)
-4. [Manage SSO Setting](#manage-sso-setting)
+4. [Manage SSO Setting](#manage-sso-saml-settings)
 5. [Manage Permissions](#manage-permissions)
 6. [Manage Roles](#manage-roles)
 7. [Query SSO Groups](#query-sso-groups)
@@ -1535,7 +1535,7 @@ end
 
 ## Code Examples
 
-You can find various usage examples in the [examples folder](https://github.com/descope/ruby-sdk/blob/main/examples).
+You can find various usage examples in the [examples folder](https://github.com/descope/descope-ruby-sdk/blob/main/examples).
 
 ## Run Locally
 
@@ -1578,4 +1578,4 @@ If you need help you can email [Descope Support](mailto:support@descope.com)
 
 ## License
 
-The Descope SDK for Python is licensed for use under the terms and conditions of the [MIT license Agreement](https://github.com/descope/ruby-sdk/blob/main/LICENSE).
+The Descope SDK for Python is licensed for use under the terms and conditions of the [MIT license Agreement](https://github.com/descope/descope-ruby-sdk/blob/main/LICENSE).
